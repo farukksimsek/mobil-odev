@@ -102,7 +102,6 @@ flutter run -d chrome  # tarayıcıda denemek için
 flutter test
 ```
 
-> Not: Proje klasörünün yolunda Türkçe karakter (ör. `Masaüstü`) varsa `flutter analyze` hata verebilir. Bu durumda projeyi `C:\projeler\mobil-odev` gibi bir yola klonlayın.
 
 ## Yol Haritası
 
