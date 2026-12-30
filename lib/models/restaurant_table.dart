@@ -1,7 +1,10 @@
+import 'json_utils.dart';
+
 /// Restorandaki bir masanın durumu.
 enum TableStatus { empty, occupied, reserved }
 
 extension TableStatusX on TableStatus {
+  /// Ekranda gösterilecek Türkçe ad.
   String get label {
     switch (this) {
       case TableStatus.empty:
@@ -15,7 +18,9 @@ extension TableStatusX on TableStatus {
 }
 
 /// Restorandaki bir masayı temsil eden model sınıfı.
-/// Aşama 2'de REST API'den gelen JSON verisi bu sınıfa dönüştürülecek.
+///
+/// Alanlar `final` olduğu için nesne değiştirilemez; bir değeri değiştirmek
+/// için [copyWith] ile yeni bir nesne oluşturulur.
 class RestaurantTable {
   final int id;
   final int number;
@@ -41,21 +46,23 @@ class RestaurantTable {
     );
   }
 
-  factory RestaurantTable.fromJson(Map<String, dynamic> json) {
-    return RestaurantTable(
-      id: json['id'] as int,
-      number: json['number'] as int,
-      capacity: json['capacity'] as int,
-      status: TableStatus.values.byName(json['status'] as String),
-      guestCount: json['guestCount'] as int? ?? 0,
-    );
-  }
+  /// API'den gelen JSON nesnesini modele çevirir.
+  factory RestaurantTable.fromJson(Map<String, dynamic> json) =>
+      RestaurantTable(
+        id: jsonInt(json['id']),
+        number: jsonInt(json['number']),
+        capacity: jsonInt(json['capacity']),
+        status:
+            TableStatus.values.asNameMap()[json['status']] ?? TableStatus.empty,
+        guestCount: jsonInt(json['guestCount']),
+      );
 
+  /// Modeli API'ye gönderilecek JSON nesnesine çevirir.
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'number': number,
-        'capacity': capacity,
-        'status': status.name,
-        'guestCount': guestCount,
-      };
+    'id': id.toString(),
+    'number': number,
+    'capacity': capacity,
+    'status': status.name,
+    'guestCount': guestCount,
+  };
 }
