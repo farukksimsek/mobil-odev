@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../providers/restaurant_store.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/load_state_view.dart';
 import '../../widgets/rating_stars.dart';
 import '../../widgets/review_card.dart';
 
@@ -22,7 +24,6 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final store = RestaurantStore.instance;
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
@@ -30,20 +31,28 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
         actions: [
           IconButton(
             tooltip: _newestFirst ? 'En eski önce' : 'En yeni önce',
-            icon: Icon(_newestFirst ? Icons.south_rounded : Icons.north_rounded),
+            icon: Icon(
+              _newestFirst ? Icons.south_rounded : Icons.north_rounded,
+            ),
             onPressed: () => setState(() => _newestFirst = !_newestFirst),
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
+      body: LoadStateView(
+        builder: (context) {
+          final store = context.watch<RestaurantStore>();
           final all = store.reviews;
-          final reviews = all
-              .where((r) => _ratingFilter == null || r.rating == _ratingFilter)
-              .toList()
-            ..sort((a, b) =>
-                _newestFirst ? b.date.compareTo(a.date) : a.date.compareTo(b.date));
+          final reviews =
+              all
+                  .where(
+                    (r) => _ratingFilter == null || r.rating == _ratingFilter,
+                  )
+                  .toList()
+                ..sort(
+                  (a, b) => _newestFirst
+                      ? b.date.compareTo(a.date)
+                      : a.date.compareTo(b.date),
+                );
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -57,9 +66,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                         children: [
                           Text(
                             store.averageRating.toStringAsFixed(1),
-                            style: Theme.of(context)
-                                .textTheme
-                                .displaySmall
+                            style: Theme.of(context).textTheme.displaySmall
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           RatingStars(rating: store.averageRating, size: 18),
@@ -105,10 +112,12 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                 for (final r in reviews) ...[
                   ReviewCard(
                     review: r,
+                    // Seçilen yorum nesnesi detay ekranına aktarılır.
+                    // Yanıt eklenince store değişir ve liste kendiliğinden yenilenir.
                     onTap: () => Navigator.pushNamed(
                       context,
                       AppRoutes.reviewDetail,
-                      arguments: r.id,
+                      arguments: r,
                     ),
                   ),
                   const SizedBox(height: 8),

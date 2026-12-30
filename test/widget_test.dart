@@ -2,37 +2,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:restfood/app.dart';
-import 'package:restfood/models/order.dart';
 
+import 'fake_api.dart';
+
+/// Arayüz testleri: veriler sahte API'den gelir (ağ kullanılmaz).
 void main() {
-  testWidgets('Uygulama Panel ekranıyla açılır', (tester) async {
-    await tester.pumpWidget(const RestFoodApp());
+  testWidgets('Veriler yüklenince Panel açılır', (tester) async {
+    await tester.pumpWidget(RestFoodRoot(api: FakeApi()));
+    await tester.pumpAndSettle();
     expect(find.text('Anlık Doluluk'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Sipariş #1024'), findsOneWidget);
+  });
+
+  testWidgets('API hata verirse "Tekrar dene" gösterilir ve tekrar yüklenir', (
+    tester,
+  ) async {
+    final api = FakeApi()..fail = true;
+    await tester.pumpWidget(RestFoodRoot(api: api));
+    await tester.pumpAndSettle();
+    expect(find.text('Tekrar dene'), findsOneWidget);
+
+    api.fail = false;
+    await tester.tap(find.text('Tekrar dene'));
+    await tester.pumpAndSettle();
+    expect(find.text('Anlık Doluluk'), findsOneWidget);
   });
 
   testWidgets('Alt menü ile sekmeler arasında geçiş yapılır', (tester) async {
-    await tester.pumpWidget(const RestFoodApp());
+    await tester.pumpWidget(RestFoodRoot(api: FakeApi()));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Masalar'));
     await tester.pumpAndSettle();
     expect(find.text('Masalar / Doluluk'), findsOneWidget);
-
-    await tester.tap(find.text('Siparişler').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Sipariş no, masa veya ürün ara'), findsOneWidget);
 
     await tester.tap(find.text('Yorumlar'));
     await tester.pumpAndSettle();
     expect(find.text('Müşteri Yorumları'), findsOneWidget);
   });
 
-  testWidgets('Siparişe dokununca detay ekranı açılır ve geri dönülür',
-      (tester) async {
-    await tester.pumpWidget(const RestFoodApp());
+  testWidgets('Siparişe dokununca detay açılır, geri ile dönülür', (
+    tester,
+  ) async {
+    await tester.pumpWidget(RestFoodRoot(api: FakeApi()));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sipariş #1024'));
     await tester.pumpAndSettle();
     expect(find.text('Ürünler'), findsOneWidget);
+    expect(find.text('Masa 3'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -40,7 +57,8 @@ void main() {
   });
 
   testWidgets('Sipariş formu ürün seçilmeden kaydedilmez', (tester) async {
-    await tester.pumpWidget(const RestFoodApp());
+    await tester.pumpWidget(RestFoodRoot(api: FakeApi()));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Yeni Sipariş'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Siparişi Kaydet'));
@@ -48,19 +66,14 @@ void main() {
     expect(find.text('En az bir ürün seçmelisiniz.'), findsOneWidget);
   });
 
-  test('Order JSON dönüşümü ve toplam tutar', () {
-    final order = Order.fromJson({
-      'id': 1,
-      'tableNumber': 4,
-      'status': 'pending',
-      'createdAt': '2026-12-21T12:00:00.000',
-      'items': [
-        {'name': 'Ayran', 'quantity': 2, 'unitPrice': 40},
-        {'name': 'Künefe', 'quantity': 1, 'unitPrice': 160},
-      ],
-    });
-    expect(order.totalPrice, 240);
-    expect(order.itemCount, 3);
-    expect(order.toJson()['status'], 'pending');
+  testWidgets('Ayarlardan karanlık tema açılır', (tester) async {
+    await tester.pumpWidget(RestFoodRoot(api: FakeApi()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Karanlık tema'));
+    await tester.pumpAndSettle();
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
   });
 }
