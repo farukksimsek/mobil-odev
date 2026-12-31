@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../data/mock_data.dart';
+import '../../models/menu_item.dart';
 import '../../models/order.dart';
 import '../../models/restaurant_table.dart';
 import '../../providers/restaurant_store.dart';
+import '../../widgets/load_state_view.dart';
 import '../../utils/formatters.dart';
 
 /// Yeni sipariş ekleme ekranı (form + doğrulama).
@@ -22,13 +24,15 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
   final _noteController = TextEditingController();
   late int? _tableNumber = widget.initialTable;
 
-  /// Menüdeki ürün adı -> adet
-  final Map<String, int> _quantities = {
-    for (final m in MockData.menu) m.name: 0,
-  };
+  bool _saving = false;
 
-  double get _total => MockData.menu
-      .fold(0, (sum, m) => sum + m.price * (_quantities[m.name] ?? 0));
+  /// Menüdeki ürün adı -> adet
+  final Map<String, int> _quantities = {};
+
+  List<MenuItem> get _menu => context.read<RestaurantStore>().menu;
+
+  double get _total =>
+      _menu.fold(0, (sum, m) => sum + m.price * (_quantities[m.name] ?? 0));
 
   int get _itemCount => _quantities.values.fold(0, (a, b) => a + b);
 
@@ -38,7 +42,7 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     final formValid = _formKey.currentState!.validate();
     if (_itemCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -48,14 +52,13 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
     }
     if (!formValid) return;
 
-    final store = RestaurantStore.instance;
     final order = Order(
-      id: store.nextOrderId,
+      id: 0, // id'yi sunucu verir (POST /orders)
       tableNumber: _tableNumber!,
       createdAt: DateTime.now(),
       note: _noteController.text.trim(),
       items: [
-        for (final m in MockData.menu)
+        for (final m in _menu)
           if ((_quantities[m.name] ?? 0) > 0)
             OrderItem(
               name: m.name,
@@ -64,16 +67,24 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
             ),
       ],
     );
-    store.addOrder(order);
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Sipariş #${order.id} oluşturuldu.')),
-    );
+    setState(() => _saving = true);
+    Order? created;
+    final ok = await runApiAction(context, () async {
+      created = await context.read<RestaurantStore>().addOrder(order);
+    });
+    if (!mounted) return;
+    if (ok) {
+      // Önceki ekrana dönülür ve gösterilecek mesaj geri gönderilir.
+      Navigator.pop(context, 'Sipariş #${created!.id} oluşturuldu.');
+    } else {
+      setState(() => _saving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final tables = RestaurantStore.instance.tables;
+    final store = context.watch<RestaurantStore>();
+    final tables = store.tables;
     return Scaffold(
       appBar: AppBar(title: const Text('Yeni Sipariş')),
       body: Form(
@@ -103,7 +114,7 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
             Card(
               child: Column(
                 children: [
-                  for (final m in MockData.menu)
+                  for (final m in store.menu)
                     ListTile(
                       title: Text(m.name),
                       subtitle: Text('${m.category} • ${Fmt.price(m.price)}'),
@@ -113,22 +124,28 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline),
                             onPressed: (_quantities[m.name] ?? 0) > 0
-                                ? () => setState(() =>
-                                    _quantities[m.name] = _quantities[m.name]! - 1)
+                                ? () => setState(
+                                    () => _quantities[m.name] =
+                                        (_quantities[m.name] ?? 0) - 1,
+                                  )
                                 : null,
                           ),
                           SizedBox(
                             width: 24,
                             child: Text(
-                              '${_quantities[m.name]}',
+                              '${_quantities[m.name] ?? 0}',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline),
-                            onPressed: () => setState(() =>
-                                _quantities[m.name] = _quantities[m.name]! + 1),
+                            onPressed: () => setState(
+                              () => _quantities[m.name] =
+                                  (_quantities[m.name] ?? 0) + 1,
+                            ),
                           ),
                         ],
                       ),
@@ -169,9 +186,7 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
                     Text('$_itemCount ürün'),
                     Text(
                       Fmt.price(_total),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
+                      style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ],
@@ -180,8 +195,14 @@ class _AddOrderScreenState extends State<AddOrderScreen> {
               SizedBox(
                 width: 170,
                 child: ElevatedButton.icon(
-                  onPressed: _save,
-                  icon: const Icon(Icons.check),
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check),
                   label: const Text('Siparişi Kaydet'),
                 ),
               ),

@@ -1,7 +1,10 @@
+import 'json_utils.dart';
+
 /// Siparişin mutfaktaki/servisteki durumu.
 enum OrderStatus { pending, preparing, served, paid, cancelled }
 
 extension OrderStatusX on OrderStatus {
+  /// Ekranda gösterilecek Türkçe ad.
   String get label {
     switch (this) {
       case OrderStatus.pending:
@@ -33,16 +36,16 @@ class OrderItem {
   double get total => quantity * unitPrice;
 
   factory OrderItem.fromJson(Map<String, dynamic> json) => OrderItem(
-        name: json['name'] as String,
-        quantity: json['quantity'] as int,
-        unitPrice: (json['unitPrice'] as num).toDouble(),
-      );
+    name: json['name'] as String? ?? '',
+    quantity: jsonInt(json['quantity'], fallback: 1),
+    unitPrice: jsonDouble(json['unitPrice']),
+  );
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'quantity': quantity,
-        'unitPrice': unitPrice,
-      };
+    'name': name,
+    'quantity': quantity,
+    'unitPrice': unitPrice,
+  };
 }
 
 /// Restorana gelen bir siparişi temsil eden model sınıfı.
@@ -63,38 +66,46 @@ class Order {
     this.note = '',
   });
 
+  /// Toplam tutar saklanmaz, ürünlerden her seferinde hesaplanır.
   double get totalPrice => items.fold(0, (sum, item) => sum + item.total);
 
   int get itemCount => items.fold(0, (sum, item) => sum + item.quantity);
 
-  Order copyWith({OrderStatus? status}) {
+  Order copyWith({OrderStatus? status, int? id, DateTime? createdAt}) {
     return Order(
-      id: id,
+      id: id ?? this.id,
       tableNumber: tableNumber,
       items: items,
-      createdAt: createdAt,
+      createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,
       note: note,
     );
   }
 
+  /// API'den gelen JSON nesnesini modele çevirir.
+  /// Örnek: {"id": "1024", "tableNumber": 3, "status": "pending", ...}
   factory Order.fromJson(Map<String, dynamic> json) => Order(
-        id: json['id'] as int,
-        tableNumber: json['tableNumber'] as int,
-        items: (json['items'] as List)
-            .map((e) => OrderItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        status: OrderStatus.values.byName(json['status'] as String),
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        note: json['note'] as String? ?? '',
-      );
+    id: jsonInt(json['id']),
+    tableNumber: jsonInt(json['tableNumber']),
+    items: [
+      for (final e in (json['items'] as List? ?? const []))
+        OrderItem.fromJson(e as Map<String, dynamic>),
+    ],
+    status:
+        OrderStatus.values.asNameMap()[json['status']] ?? OrderStatus.pending,
+    createdAt:
+        DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        DateTime.now(),
+    note: json['note'] as String? ?? '',
+  );
 
+  /// Modeli API'ye gönderilecek JSON nesnesine çevirir.
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'tableNumber': tableNumber,
-        'items': items.map((e) => e.toJson()).toList(),
-        'status': status.name,
-        'createdAt': createdAt.toIso8601String(),
-        'note': note,
-      };
+    'id': id.toString(),
+    'tableNumber': tableNumber,
+    'items': [for (final i in items) i.toJson()],
+    'status': status.name,
+    'createdAt': createdAt.toIso8601String(),
+    'note': note,
+  };
 }

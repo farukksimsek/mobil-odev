@@ -1,3 +1,5 @@
+import 'json_utils.dart';
+
 /// Menüdeki bir ürün. Sipariş ekleme formunda seçim listesi olarak kullanılır.
 class MenuItem {
   final String name;
@@ -11,8 +13,14 @@ class MenuItem {
   });
 
   factory MenuItem.fromJson(Map<String, dynamic> json) => MenuItem(
-        name: json['name'] as String,
-        category: json['category'] as String,
-        price: (json['price'] as num).toDouble(),
-      );
+    name: json['name'] as String? ?? '',
+    category: json['category'] as String? ?? 'Diğer',
+    price: jsonDouble(json['price']),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'category': category,
+    'price': price,
+  };
 }
