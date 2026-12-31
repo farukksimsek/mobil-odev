@@ -1,0 +1,111 @@
+[
+  {
+    "id": "1024",
+    "tableNumber": 3,
+    "createdAt": "2026-12-21T13:55:00",
+    "status": "pending",
+    "note": "Biri acısız olsun.",
+    "items": [
+      {
+        "name": "Adana Kebap",
+        "quantity": 2,
+        "unitPrice": 320
+      },
+      {
+        "name": "Ayran",
+        "quantity": 2,
+        "unitPrice": 40
+      }
+    ]
+  },
+  {
+    "id": "1023",
+    "tableNumber": 7,
+    "createdAt": "2026-12-21T13:46:00",
+    "status": "preparing",
+    "note": "",
+    "items": [
+      {
+        "name": "Izgara Köfte",
+        "quantity": 3,
+        "unitPrice": 280
+      },
+      {
+        "name": "Çoban Salata",
+        "quantity": 2,
+        "unitPrice": 110
+      },
+      {
+        "name": "Mercimek Çorbası",
+        "quantity": 4,
+        "unitPrice": 90
+      }
+    ]
+  },
+  {
+    "id": "1022",
+    "tableNumber": 1,
+    "createdAt": "2026-12-21T13:33:00",
+    "status": "served",
+    "note": "",
+    "items": [
+      {
+        "name": "Tavuk Şiş",
+        "quantity": 1,
+        "unitPrice": 250
+      },
+      {
+        "name": "Türk Kahvesi",
+        "quantity": 2,
+        "unitPrice": 70
+      }
+    ]
+  },
+  {
+    "id": "1021",
+    "tableNumber": 10,
+    "createdAt": "2026-12-21T13:19:00",
+    "status": "served",
+    "note": "",
+    "items": [
+      {
+        "name": "Adana Kebap",
+        "quantity": 4,
+        "unitPrice": 320
+      },
+      {
+        "name": "Künefe",
+        "quantity": 2,
+        "unitPrice": 160
+      }
+    ]
+  },
+  {
+    "id": "1020",
+    "tableNumber": 5,
+    "createdAt": "2026-12-21T12:50:00",
+    "status": "paid",
+    "note": "",
+    "items": [
+      {
+        "name": "Izgara Köfte",
+        "quantity": 2,
+        "unitPrice": 280
+      }
+    ]
+  },
+  {
+    "id": "1019",
+    "tableNumber": 12,
+    "createdAt": "2026-12-21T12:00:00",
+    "status": "cancelled",
+    "note": "Müşteri vazgeçti.",
+    "items": [
+      {
+        "name": "Künefe",
+        "quantity": 1,
+        "unitPrice": 160
+      }
+    ]
+  }
+]
