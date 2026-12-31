@@ -1,0 +1,50 @@
+[
+  {
+    "id": "1",
+    "customerName": "Elif Y.",
+    "rating": 5,
+    "comment": "Kebaplar harikaydı, servis çok hızlıydı. Kesinlikle tekrar geleceğiz!",
+    "date": "2026-12-21T11:00:00",
+    "reply": null
+  },
+  {
+    "id": "2",
+    "customerName": "Mehmet K.",
+    "rating": 4,
+    "comment": "Lezzet güzel ama akşam saatlerinde biraz kalabalıktı, masa için bekledik.",
+    "date": "2026-12-20T14:00:00",
+    "reply": "Geri bildiriminiz için teşekkürler, rezervasyon sistemimizi geliştiriyoruz."
+  },
+  {
+    "id": "3",
+    "customerName": "Zeynep A.",
+    "rating": 3,
+    "comment": "Yemekler ortalamaydı, tatlı porsiyonu küçüktü.",
+    "date": "2026-12-19T14:00:00",
+    "reply": null
+  },
+  {
+    "id": "4",
+    "customerName": "Can D.",
+    "rating": 5,
+    "comment": "Künefe şimdiye kadar yediğim en iyisiydi.",
+    "date": "2026-12-18T14:00:00",
+    "reply": null
+  },
+  {
+    "id": "5",
+    "customerName": "Ayşe T.",
+    "rating": 2,
+    "comment": "Siparişimiz 40 dakika gecikti, garsonlar ilgisizdi.",
+    "date": "2026-12-17T14:00:00",
+    "reply": null
+  },
+  {
+    "id": "6",
+    "customerName": "Burak S.",
+    "rating": 4,
+    "comment": "Fiyat/performans olarak gayet iyi, ortam temiz.",
+    "date": "2026-12-15T14:00:00",
+    "reply": null
+  }
+]
