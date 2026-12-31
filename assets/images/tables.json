@@ -1,0 +1,86 @@
+[
+  {
+    "id": "1",
+    "number": 1,
+    "capacity": 2,
+    "status": "occupied",
+    "guestCount": 2
+  },
+  {
+    "id": "2",
+    "number": 2,
+    "capacity": 4,
+    "status": "empty",
+    "guestCount": 0
+  },
+  {
+    "id": "3",
+    "number": 3,
+    "capacity": 4,
+    "status": "occupied",
+    "guestCount": 3
+  },
+  {
+    "id": "4",
+    "number": 4,
+    "capacity": 6,
+    "status": "reserved",
+    "guestCount": 0
+  },
+  {
+    "id": "5",
+    "number": 5,
+    "capacity": 2,
+    "status": "occupied",
+    "guestCount": 2
+  },
+  {
+    "id": "6",
+    "number": 6,
+    "capacity": 4,
+    "status": "empty",
+    "guestCount": 0
+  },
+  {
+    "id": "7",
+    "number": 7,
+    "capacity": 8,
+    "status": "occupied",
+    "guestCount": 7
+  },
+  {
+    "id": "8",
+    "number": 8,
+    "capacity": 4,
+    "status": "empty",
+    "guestCount": 0
+  },
+  {
+    "id": "9",
+    "number": 9,
+    "capacity": 2,
+    "status": "reserved",
+    "guestCount": 0
+  },
+  {
+    "id": "10",
+    "number": 10,
+    "capacity": 4,
+    "status": "occupied",
+    "guestCount": 4
+  },
+  {
+    "id": "11",
+    "number": 11,
+    "capacity": 6,
+    "status": "empty",
+    "guestCount": 0
+  },
+  {
+    "id": "12",
+    "number": 12,
+    "capacity": 4,
+    "status": "occupied",
+    "guestCount": 2
+  }
+]
